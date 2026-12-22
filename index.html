@@ -448,7 +448,7 @@ html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavio
 <input class="custom" enterkeyhint="done" maxlength="60" placeholder="활동명을 직접 입력하세요" aria-label="직접 입력할 활동명" hidden>
 </div>
 <div class="field">
-<div class="filehead"><span class="label">보고서 파일</span><span>파일당 최대 10MB</span></div>
+<div class="filehead"><span class="label">보고서 파일</span><span>파일당 최대 30MB</span></div>
 <div class="uploadArea"><div class="uploadButtons">
 <label class="drop">
 <input type="file" class="attach" multiple aria-label="보고서 파일 선택">
@@ -476,7 +476,7 @@ html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavio
 <ol class="instructions">
 <li><b>개인 코드로 학번과 이름을 확인하세요.</b><p>선생님께 받은 코드 10자리를 입력하고 ‘확인’을 누르세요. 붙임표는 생략해도 돼요. 내 정보와 다르면 제출하지 말고 선생님께 알려 주세요. 코드는 다른 사람에게 알려 주지 마세요.</p></li>
 <li><b>내가 참여한 활동을 찾으세요.</b><p>활동 묶음을 펼쳐 참여한 날짜와 분야 또는 회차를 선택하세요. ‘8/19 화학’처럼 검색해도 돼요. 개별 활동은 바로 선택하고, 목록에 없으면 ‘직접 입력’을 누르세요.</p></li>
-<li><b>보고서나 사진을 첨부하세요.</b><p>문서는 ‘파일 선택’을 누르고 기기의 파일 앱이나 다운로드 폴더에서 찾으세요. 사진은 ‘사진 선택’을 눌러 JPG 또는 PNG를 골라 주세요. 파일 하나는 10MB까지, 한 번에 최대 10개를 제출할 수 있어요.</p><p>여러 파일을 함께 고르면 같은 활동으로 추가돼요. 각 파일의 활동명을 따로 바꿀 수 있어요. 다른 보고서를 더 보내려면 ‘활동 추가’를 누르세요.</p></li>
+<li><b>보고서나 사진을 첨부하세요.</b><p>문서는 ‘파일 선택’을 누르고 기기의 파일 앱이나 다운로드 폴더에서 찾으세요. 사진은 ‘사진 선택’을 눌러 JPG 또는 PNG를 골라 주세요. 파일 하나는 30MB까지, 한 번에 최대 10개를 제출할 수 있어요.</p><p>여러 파일을 함께 고르면 같은 활동으로 추가돼요. 각 파일의 활동명을 따로 바꿀 수 있어요. 다른 보고서를 더 보내려면 ‘활동 추가’를 누르세요.</p></li>
 <li><b>접수번호를 확인하세요.</b><p>완료 화면에서 접수번호를 확인한 뒤 ‘마치기’를 눌러 개인 정보를 지워 주세요. 다시 제출하면 이전 파일도 선생님께 남아요.</p></li>
 </ol>
 <button class="primary close">확인했어요</button></dialog>
@@ -485,7 +485,7 @@ html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavio
 const $=s=>document.querySelector(s), el=(tag,cls,txt)=>{const v=document.createElement(tag);if(cls)v.className=cls;if(txt!==undefined)v.textContent=txt;return v};
 const icon=id=>'<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
 const preview=false;
-const maxSize=10000000, maxFiles=10;
+const maxSize=30000000, maxFiles=10;
 const number=$('#sid'), nameField=$('#sname'), code=$('#code'), form=$('#inbox');
 const submit=$('#submit'), picker=$('#picker'), query=$('#query'), progress=$('#progress');
 let rows=[], target, busy=false, starting=false, authorized='', catalogue=[], pending=null;
@@ -725,7 +725,7 @@ function inspectFile(file){
   if(!ext||!['hwp','hwpx','pdf','docx','pptx','jpg','jpeg','png'].includes(ext[1].toLowerCase()))
     return 'HWP, HWPX, PDF, DOCX, PPTX, JPG 또는 PNG 파일을 선택해 주세요.';
   if(!file.size)return '빈 파일은 보낼 수 없어요. 파일을 다시 확인해 주세요.';
-  if(file.size>maxSize)return '파일 크기가 10MB를 넘어요. 용량을 줄인 뒤 다시 선택해 주세요.';
+  if(file.size>maxSize)return '파일 크기가 30MB를 넘어요. 용량을 줄인 뒤 다시 선택해 주세요.';
   return '';
 }
 function attachOne(r,file){
