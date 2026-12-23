@@ -475,7 +475,7 @@ html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavio
 <div class="dialoghead"><h2 id="guideTitle">제출 방법</h2><button class="iconbtn close" aria-label="닫기"><svg class="ico"><use href="#cross"/></svg></button></div>
 <ol class="instructions">
 <li><b>개인 코드로 학번과 이름을 확인하세요.</b><p>선생님께 받은 코드 10자리를 입력하고 ‘확인’을 누르세요. 붙임표는 생략해도 돼요. 내 정보와 다르면 제출하지 말고 선생님께 알려 주세요. 코드는 다른 사람에게 알려 주지 마세요.</p></li>
-<li><b>내가 참여한 활동을 찾으세요.</b><p>활동 묶음을 펼쳐 참여한 날짜와 분야 또는 회차를 선택하세요. ‘8/19 화학’처럼 검색해도 돼요. 개별 활동은 바로 선택하고, 목록에 없으면 ‘직접 입력’을 누르세요.</p></li>
+<li><b>내가 참여한 활동을 찾으세요.</b><p>활동 묶음을 펼쳐 참여한 날짜와 분야 또는 회차를 선택하세요. ‘8/19 화학’처럼 검색해도 돼요. 개별 활동은 바로 선택하고, 목록에 없으면 ‘직접 입력’을 누르세요.</p><p>통합과학과 과학탐구실험 보고서만 내는 학생에게는 두 항목만 표시돼요.</p></li>
 <li><b>보고서나 사진을 첨부하세요.</b><p>문서는 ‘파일 선택’을 누르고 기기의 파일 앱이나 다운로드 폴더에서 찾으세요. 사진은 ‘사진 선택’을 눌러 JPG 또는 PNG를 골라 주세요. 파일 하나는 30MB까지, 한 번에 최대 10개를 제출할 수 있어요.</p><p>여러 파일을 함께 고르면 같은 활동으로 추가돼요. 각 파일의 활동명을 따로 바꿀 수 있어요. 다른 보고서를 더 보내려면 ‘활동 추가’를 누르세요.</p></li>
 <li><b>접수번호를 확인하세요.</b><p>완료 화면에서 접수번호를 확인한 뒤 ‘마치기’를 눌러 개인 정보를 지워 주세요. 다시 제출하면 이전 파일도 선생님께 남아요.</p></li>
 </ol>
@@ -498,6 +498,7 @@ function hint(message,state=''){
 }
 function setStudent(person) {
   student=person;form.classList.toggle('identified',!!person);
+  if(person?.only)rows.filter(r=>r.manual).forEach(r=>selectMode(r,false,undefined,false));
   for(const [field,value] of [[number,person?.number],[nameField,person?.display]]){
     const opt=el('option','',value||'자동 표시');
     opt.value=value||'';field.replaceChildren(opt);field.value=opt.value;
@@ -593,7 +594,7 @@ function ui() {
     r.div.querySelector('.attachment button').setAttribute('aria-label',(i+1)+'번째 첨부 파일 삭제');
     r.div.querySelector('.remove').hidden=rows.length===1||!!r.done||rows.length-completed<=1&&completed>0;
     r.div.querySelectorAll('input,button').forEach(v=>v.disabled=busy||!!r.done);
-    r.div.querySelector('.manual').hidden=!!r.done;
+    r.div.querySelector('.manual').hidden=!!r.done||!!student?.only;
     r.div.querySelector('.attachment button').hidden=!!r.done;
   });
   if(preview)$('#example').disabled=busy||completed>0;
@@ -639,7 +640,7 @@ function matchingChoices(text) {
   }
   catalogue.forEach((title,i)=>{
     const id=i+1;
-    if(!claimed.has(id)&&matches(id,title))singles.push({id,label:title,title});
+    if(!claimed.has(id)&&(!student?.only||student.only.includes(id))&&matches(id,title))singles.push({id,label:title,title});
   });
   const byName=(a,b)=>a.title.localeCompare(b.title,'ko',{numeric:true});
   return {sections:sections.sort(byName),singles:singles.sort(byName)};
@@ -686,6 +687,7 @@ function renderGroup(section,list,searching) {
 function filterChoices(){
   const text=query.value.trim(),list=$('#choices');
   $('#clearQuery').hidden=!query.value;
+  $('.find').hidden=$('#writeOwn').hidden=!!student?.only;
   const {sections,singles}=matchingChoices(text);
   list.replaceChildren();filteredButtons=[];
   if(sections.length){
@@ -791,7 +793,7 @@ function validate() {
   if(number.value!==student.number||nameField.value!==student.display||!fieldName())return wrong(code,'개인 제출 코드를 다시 확인해 주세요.');
   for (const r of rows) {
     if(r.done)continue;
-    if(!r.manual&&!r.index)return wrong(r.choose,'활동을 선택하거나 활동명을 직접 입력해 주세요.');
+    if(!r.manual&&!r.index)return wrong(r.choose,student.only?'활동을 선택해 주세요.':'활동을 선택하거나 활동명을 직접 입력해 주세요.');
     if(r.manual&&(!/[\p{L}0-9]/u.test(rowLabel(r))||/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(rowLabel(r))))
       return wrong(r.custom,'활동명을 정확히 입력해 주세요.');
     if(!r.file)return wrong(r.input,'활동에 맞는 보고서 파일을 첨부해 주세요.');
